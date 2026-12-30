@@ -21,7 +21,7 @@ Match %: must-haves count three times as much as nice-to-haves, partly met count
 | Name | What it is |
 |---|---|
 | `APP_PASSWORD` | Password for the page, at least 10 characters. Changing it signs everyone out |
-| `JSEARCH_API_KEY` | From openwebninja.com. The free plan has 100 requests a month |
+| `JSEARCH_API_KEY` | From openwebninja.com or RapidAPI, after subscribing to JSearch's free plan there. The app recognises either kind |
 | `ANTHROPIC_API_KEY` | From the Claude Console. Set a monthly spend limit there too |
 | `DAILY_CALLS` | Optional. Claude calls allowed per day, 300 if not set |
 | `SCORE_MODEL`, `FILTER_MODEL` | Optional. Other Claude models |

@@ -1,6 +1,10 @@
 'use strict';
 // Job listings from JSearch (OpenWeb Ninja), which reads Google for Jobs.
-const URL_ = 'https://api.openwebninja.com/jsearch/search-v2';
+// The same API is sold in two places, and each has its own keys, address and header.
+const DIRECT = { name: 'openwebninja.com', url: 'https://api.openwebninja.com/jsearch/search-v2', head: k => ({ 'x-api-key': k }) };
+const RAPID = { name: 'RapidAPI', url: 'https://jsearch.p.rapidapi.com/search-v2', head: k => ({ 'x-rapidapi-key': k, 'x-rapidapi-host': 'jsearch.p.rapidapi.com' }) };
+const tidy = k => String(k || '').trim().replace(/^["']|["']$/g, '').trim();
+const seller = k => (/msh[0-9a-z]+jsn/i.test(k) ? RAPID : DIRECT);   // RapidAPI keys carry these markers
 const fail = (msg, status = 502) => Object.assign(new Error(msg), { public: true, status });
 const str = (v, n = 200) => (v == null ? '' : String(v)).trim().slice(0, n);
 const https = u => (/^https:\/\//.test(u || '') ? String(u).slice(0, 2000) : '');
@@ -34,13 +38,15 @@ function check(b) {
 }
 
 async function search(body, key) {
-  const url = URL_ + '?' + params(check(body));
+  key = tidy(key);
+  const at = seller(key), url = at.url + '?' + params(check(body));
   for (let k = 0; ; k++) {
     let r;
-    try { r = await fetch(url, { headers: { 'x-api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(80000) }); }
+    try { r = await fetch(url, { headers: { ...at.head(key), accept: 'application/json' }, signal: AbortSignal.timeout(80000) }); }
     catch { throw fail('JSearch took too long to answer. Try again, or search fewer pages.', 504); }
     if (r.status === 503 && k < 1) { await new Promise(s => setTimeout(s, 2000)); continue; }
-    if (r.status === 401 || r.status === 403) throw fail('JSearch refused the key. Check JSEARCH_API_KEY in Render.');
+    if (r.status === 401) throw fail(`JSearch did not recognise the key (read as a key from ${at.name}). Copy JSEARCH_API_KEY into Render again.`);
+    if (r.status === 403) throw fail(`The JSearch key has no active plan. On ${at.name}, open JSearch and subscribe to the free plan, then try again.`);
     if (r.status === 429 || r.status === 402) throw fail('Your JSearch requests for this month are used up, or searches came too fast.', 429);
     if (!r.ok) throw fail(`JSearch answered with error ${r.status}. Try again later.`);
     const x = await r.json().catch(() => null), list = Array.isArray(x?.data) ? x.data : x?.data?.jobs;
@@ -49,4 +55,4 @@ async function search(body, key) {
     return { jobs: list.map(clean).filter(j => j.id), left: left && /^\d+$/.test(left) ? +left : null };
   }
 }
-module.exports = { search, clean, params, check, fail };
+module.exports = { tidy, seller, search, clean, params, check, fail };

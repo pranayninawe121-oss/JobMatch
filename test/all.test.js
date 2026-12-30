@@ -42,6 +42,15 @@ test('search accepts both answer shapes and explains errors', async () => {
   globalThis.fetch = async () => reply({ data: [{ job_id: '1' }] }); assert.equal((await (await post('/api/search', b, c)).json()).jobs.length, 1);
   globalThis.fetch = async () => reply({}, 429); r = await post('/api/search', b, c); assert.equal(r.status, 429); assert.match((await r.json()).error, /used up/);
 });
+test('both kinds of JSearch key work, stray spaces are ignored, and refusals say why', async () => {
+  const b = { title: 'MDM', city: 'Berlin', country: 'de', pages: 1 }; let seen;
+  globalThis.fetch = async (u, o) => { seen = [new URL(u).host, o.headers]; return reply({ data: { jobs: [] } }); };
+  await jobs.search(b, ' "ak_123"\n'); assert.equal(seen[0], 'api.openwebninja.com'); assert.equal(seen[1]['x-api-key'], 'ak_123');
+  const k = 'a1b2c3d4e5msh0123456789abcdep1a2b3jsn0123456789ab';
+  await jobs.search(b, k); assert.equal(seen[0], 'jsearch.p.rapidapi.com'); assert.equal(seen[1]['x-rapidapi-key'], k); assert.ok(!seen[1]['x-api-key']);
+  globalThis.fetch = async () => reply({}, 401); await assert.rejects(() => jobs.search(b, 'x'), /did not recognise/);
+  globalThis.fetch = async () => reply({}, 403); await assert.rejects(() => jobs.search(b, 'x'), /no active plan/);
+});
 test('Claude answers are checked, and a refused format is retried without it', async () => {
   let n = 0; const seen = [];
   globalThis.fetch = async (u, o) => { seen.push(JSON.parse(o.body)); return n++ ? claude('Here: {"jobs":[{"n":1,"sum":"ok","reqs":[{"r":"SOTI","need":"odd","got":"maybe"}]},{"n":9,"reqs":[]}]}') : reply({ error: { message: 'output_config: not supported' } }, 400); };

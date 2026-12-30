@@ -38,10 +38,10 @@ const CV = b => { const t = String(b.cv || '').slice(0, 30000); if (t.length < 2
 const LIST = (b, max) => { const l = Array.isArray(b.jobs) ? b.jobs.slice(0, max) : []; if (!l.length) throw jobs.fail('No jobs to compare.', 400);
   return l.map(j => ({ id: String(j.id).slice(0, 400), title: String(j.title || '').slice(0, 200), company: String(j.company || '').slice(0, 200), location: String(j.location || '').slice(0, 200), text: String(j.text || '').slice(0, 12000) })); };
 const API = {
-  '/api/profile': b => ai.profile(CV(b), process.env.ANTHROPIC_API_KEY),
+  '/api/profile': b => ai.profile(CV(b), jobs.tidy(process.env.ANTHROPIC_API_KEY)),
   '/api/search': b => jobs.search(b, process.env.JSEARCH_API_KEY),
-  '/api/skim': async b => ({ jobs: await ai.skim(CV(b), LIST(b, 20), process.env.ANTHROPIC_API_KEY) }),
-  '/api/score': async b => ({ jobs: await ai.score(CV(b), LIST(b, 3), (Array.isArray(b.topics) ? b.topics : []).slice(0, 40).map(t => String(t).slice(0, 60)), process.env.ANTHROPIC_API_KEY) }),
+  '/api/skim': async b => ({ jobs: await ai.skim(CV(b), LIST(b, 20), jobs.tidy(process.env.ANTHROPIC_API_KEY)) }),
+  '/api/score': async b => ({ jobs: await ai.score(CV(b), LIST(b, 3), (Array.isArray(b.topics) ? b.topics : []).slice(0, 40).map(t => String(t).slice(0, 60)), jobs.tidy(process.env.ANTHROPIC_API_KEY)) }),
 };
 
 const server = http.createServer(async (req, res) => {
