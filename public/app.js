@@ -104,7 +104,7 @@ async function score(list){
  return n}
 async function scoreJobs(js){
  let done=0;const t=()=>say(`Comparing jobs with your resume: ${done} of ${js.length} done…`,done/js.length);t();
- const err=await each(chunk(js,3),2,async c=>{const k=await score(c);done+=k;const b=S.jobs.filter(j=>j.reqs).sort((a,b)=>pct(b)-pct(a))[0];if(b&&wide.matches&&!S.jobs.some(j=>j.id===S.open))S.open=b.id;keep();draw();t()});
+ const err=await each(chunk(js,3),2,async c=>{const k=await score(c);done+=k;keep();draw();t()});
  if(err)throw{msg:`${err.msg||'Something went wrong.'} ${done} of ${js.length} jobs were scored.`};return done}
 async function find(){
  const co=titles().flatMap(t=>S.places.map(([city,country])=>({title:t,city,country,pages:+$('pages').value,date:$('date').value,type:$('jtype').value}))),found=[];let n=0;
