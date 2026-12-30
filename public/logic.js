@@ -19,6 +19,12 @@
     return out;
   }
   const chunk = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
-  const api = { blocked, pct, cnt, word, sig, fresh, chunk };
+  // "2 days ago" from a yyyy-mm-dd date; other text passes through
+  function ago(d, now = new Date()) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); if (!m) return d || '';
+    const n = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(+m[1], m[2] - 1, +m[3])) / 864e5);
+    return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 14 ? n + ' days ago' : n < 60 ? Math.round(n / 7) + ' weeks ago' : Math.round(n / 30) + ' months ago';
+  }
+  const api = { ago, blocked, pct, cnt, word, sig, fresh, chunk };
   if (typeof module === 'object') module.exports = api; else root.Logic = api;
 })(this);

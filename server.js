@@ -2,13 +2,13 @@
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const jobs = require('./jobs'), ai = require('./ai');
 const PUB = path.join(__dirname, 'public'), MOD = path.join(__dirname, 'node_modules');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 // Fixed list of files, so no request can reach anything else on disk
-const files = { '/': [PUB, 'index.html'], '/app.js': [PUB, 'app.js'], '/logic.js': [PUB, 'logic.js'], '/icon.svg': [PUB, 'icon.svg'],
+const files = { '/': [PUB, 'index.html'], '/app.js': [PUB, 'app.js'], '/logic.js': [PUB, 'logic.js'], '/icon.svg': [PUB, 'icon.svg'], '/icon-180.png': [PUB, 'icon-180.png'], '/icon-512.png': [PUB, 'icon-512.png'], '/manifest.webmanifest': [PUB, 'manifest.webmanifest'],
   '/vendor/pdf.min.mjs': [MOD, 'pdfjs-dist/legacy/build/pdf.min.mjs'], '/vendor/pdf.worker.min.mjs': [MOD, 'pdfjs-dist/legacy/build/pdf.worker.min.mjs'], '/vendor/mammoth.min.js': [MOD, 'mammoth/mammoth.browser.min.js'] };
 const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex', 'strict-transport-security': 'max-age=31536000',
-  'content-security-policy': "default-src 'none'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" };
+  'content-security-policy': "default-src 'none'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" };
 const cache = new Map();
 function load(url) { if (!cache.has(url)) cache.set(url, zlib.gzipSync(fs.readFileSync(path.join(...files[url])))); return cache.get(url); }
 const json = (res, code, x, more) => { res.writeHead(code, { ...HEAD, 'content-type': 'application/json', 'cache-control': 'no-store', ...more }); res.end(JSON.stringify(x)); };

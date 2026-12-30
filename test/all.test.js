@@ -21,6 +21,10 @@ test('the same job on two sites is listed once', () => {
   assert.deepEqual(L.fresh([a, b, c], []).map(j => j.id), ['1', '3']);
   assert.equal(L.fresh([b], [a.id, L.sig(a)]).length, 0);
 });
+test('ad dates read naturally', () => {
+  const n = new Date(2026, 11, 30, 10);
+  assert.deepEqual(['2026-12-30', '2026-12-29', '2026-12-25', '2026-12-02', '3 days ago', ''].map(d => L.ago(d, n)), ['Today', 'Yesterday', '5 days ago', '4 weeks ago', '3 days ago', '']);
+});
 test('search request and cleaned listing', () => {
   const p = jobs.params(jobs.check({ title: 'MDM', city: 'remote', country: 'IN', pages: 99, date: 'week' }));
   assert.equal(p.get('work_from_home'), 'true'); assert.equal(p.get('num_pages'), '10'); assert.equal(p.get('country'), 'in');

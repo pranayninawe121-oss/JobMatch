@@ -1,116 +1,140 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Résumé job match</title>
-<meta name="robots" content="noindex"><link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<title>JobMatch</title>
+<meta name="robots" content="noindex"><meta name="description" content="Find jobs that fit your resume, and see what is missing for each one.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#00a86b">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#ecfaf3);--dim:light-dark(#4c5852,#a5bdb1);--green:#00a86b;--pink:light-dark(#ffd6e0,#4d1f2e);--line:light-dark(#0b0f0d,#52695e);--hair:light-dark(#d5dcd8,#1f3a2e);--field:light-dark(#fff,#0a2118);--miss:light-dark(#0b0f0d,#ecfaf3)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130e);--card:light-dark(#fff,#0e2018);--ink:light-dark(#0b1510,#ecfaf3);--dim:light-dark(#52605a,#a3bab0);--green:#00a86b;--band:light-dark(#00a86b,#04613f);--onband:light-dark(#04140d,#f0fff8);--pink:light-dark(#ffe3ea,#40202c);--rose:light-dark(#d2386b,#ff8fae);--hair:light-dark(#dfe5e2,#20382d);--soft:light-dark(#f1f5f3,#13291f);--dark:light-dark(#04140d,#ecfaf3);--ondark:light-dark(#fff,#04140d)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 .in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.08;letter-spacing:-.02em}h2{font-size:26px}
+h1,h2,h3,h4,p,ul,fieldset{margin:0;padding:0}h2,h3{line-height:1.15;letter-spacing:-.015em;font-weight:800}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-input,select,textarea{width:100%;min-height:44px;padding:9px 12px;background:var(--field);border:1.5px solid var(--line);border-radius:4px}
-textarea{resize:vertical;line-height:1.45}
-label{display:block;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
-button{min-height:44px;padding:9px 16px;border:1.5px solid var(--line);border-radius:4px;background:transparent;font-weight:600;cursor:pointer}
-button.go{background:var(--green);border-color:var(--green);color:#04140d;font-weight:800}
-button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-.dim{color:var(--dim)}.sm{font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-a{color:inherit;text-underline-offset:3px}[hidden]{display:none!important}
+input,select,textarea{width:100%;min-height:46px;padding:9px 13px;background:var(--card);border:1.5px solid var(--hair);border-radius:10px}
+input:hover,select:hover,textarea:hover{border-color:var(--dim)}textarea{resize:vertical;line-height:1.45}
+label,legend{display:block;font-weight:600;font-size:15px}label>:is(input,select,textarea){margin-top:6px;font-weight:400}
+button,.btn{min-height:44px;padding:9px 16px;border:1.5px solid var(--hair);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+button:hover,.btn:hover{border-color:var(--ink)}
+.go{background:var(--green);border-color:var(--green);color:#04140d;font-weight:800}.go:hover{background:#0cbd7c}
+.ink{background:var(--dark);border-color:var(--dark);color:var(--ondark)}
+button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:var(--ondark)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sm{font-size:14px}.dim{color:var(--dim)}
+summary{cursor:pointer;font-weight:600;min-height:36px;padding-block:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-.top{background:var(--green);color:#04140d;padding-block:22px}
-.top h1{font-size:clamp(32px,5vw,46px)}.top p{max-width:62ch;margin-top:6px}
-.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.cv{background:var(--pink)}
-.cv,.find{padding:26px max(16px,3vw) 30px;display:grid;gap:14px;align-content:start}
-.cv{padding-left:max(16px,3vw,calc((100vw - 1240px)/2 + 3vw))}.find{padding-right:max(16px,3vw,calc((100vw - 1240px)/2 + 3vw))}
-.drop{display:grid;place-items:center;text-align:center;gap:4px;min-height:150px;padding:20px;border:2px dashed var(--line);border-radius:4px;cursor:pointer}
-.drop.over{background:var(--green);color:#04140d}.drop b{font-size:19px}
-.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.drop:focus-within{outline:3px solid var(--green);outline-offset:2px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;font-size:15px;margin-bottom:6px}
-.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:10px}.places button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#04140d}
-.places button{min-height:44px;padding:6px 12px;font-size:14px}
-summary{cursor:pointer;font-weight:600;min-height:32px}
-.bar{border-block:1.5px solid var(--line);padding-block:12px}
-.bar p{flex:1 1 260px}
-@media(max-width:640px){.bench{grid-template-columns:minmax(0,1fr)}}
+.band{background:var(--band);color:var(--onband);padding-bottom:22px}
+.top{display:flex;align-items:center;gap:12px;padding-block:16px}
+.top svg{width:44px;height:44px;flex:none}.top h1{font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1;margin-right:auto}
+.top button{background:transparent;border-color:transparent;color:inherit;padding-inline:12px}.top button:hover{border-color:currentColor}
+.panel{background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden}
+.gate{max-width:420px;margin:clamp(20px,9vh,90px) auto;padding:28px;display:grid;gap:16px}
 </style>
-<header class="top"><div class="in"><h1>Résumé job match</h1><p>Upload your résumé, search many job sites at once, and see how well each job fits and what you’re missing.</p></div></header>
-<style>.gate{max-width:440px;margin:40px auto;padding-inline:16px;display:grid;gap:14px}</style>
-<form class="gate" id="gate" hidden><h2>Sign in</h2><p id="gatemsg">Enter the password you set in Render.</p><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="go">Sign in</button></form>
-<main id="app" hidden>
-<div class="bench">
- <section class="cv" aria-label="Your résumé">
-  <h2>Your résumé</h2>
-  <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx,.txt,.md"><b id="fname">Choose or drop a file</b><span class="sm" id="fmeta">PDF, Word (.docx) or text, up to 10 MB</span></label>
-  <div id="prof" hidden><p id="head" style="font-weight:800;font-size:19px;line-height:1.25"></p><p class="sm" id="skills" style="margin-top:6px"></p></div>
-  <details id="txtbox"><summary>Paste or check the text</summary>
-   <label class="sm" for="cvtext" style="margin-top:6px">Résumé text</label><textarea id="cvtext" rows="8" placeholder="Paste your résumé here if you have no file"></textarea>
-   <button id="usetext" style="margin-top:8px">Use this text</button></details>
-  <p class="sm">Your résumé goes to Claude for scoring. The job search only gets titles and places. The server stores nothing: your résumé and results stay in this browser until you clear them.</p>
- </section>
- <section class="find" aria-label="Find jobs">
-  <h2>Find jobs</h2>
-  <label>Job titles to search, separated by commas<input id="titles" autocomplete="off" placeholder="Filled in from your résumé, or type your own"></label>
-  <fieldset><legend>Places</legend><div class="row places" id="places"></div>
-   <div class="add"><label>Another city, or “remote”<input id="place" autocomplete="off"></label><label>Country<select id="country"><option value="de">Germany<option value="in">India<option value="at">Austria<option value="au">Australia<option value="ca">Canada<option value="fr">France<option value="ie">Ireland<option value="nl">Netherlands<option value="pl">Poland<option value="sg">Singapore<option value="es">Spain<option value="se">Sweden<option value="ch">Switzerland<option value="ae">UAE<option value="gb">United Kingdom<option value="us">United States</select></label><button id="addplace">Add</button></div></fieldset>
-  <div class="two">
-   <label>Posted<select id="date"><option value="month">Past month<option value="week">Past week<option value="3days">Past 3 days<option value="all">Any time</select></label>
-   <label>Job type<select id="jtype"><option value="">Any<option value="FULLTIME">Full-time<option value="CONTRACTOR">Contract<option value="PARTTIME">Part-time<option value="INTERN">Internship</select></label>
-   <label>Jobs per title and place<select id="pages"><option value="1">Up to 10<option value="2">Up to 20<option value="3">Up to 30<option value="5">Up to 50<option value="10">Up to 100</select></label>
-   <label>Score in full<select id="depth"><option value="6">Best 6<option value="15" selected>Best 15<option value="30">Best 30</select></label>
-  </div>
-  <p class="sm" id="cost"></p>
-  <div class="row"><button class="go" id="search">Search and score</button><button id="stop" hidden>Stop</button></div>
-  <details id="adbox"><summary>Score a job ad from another site</summary>
-   <label class="sm" for="ad" style="margin-top:6px">Job ad text</label><textarea id="ad" rows="6" placeholder="Paste the full ad from LinkedIn, StepStone, Naukri or a company site"></textarea>
-   <button id="scoread" style="margin-top:8px">Score this ad</button></details>
- </section>
-</div>
-<div class="bar" id="bar"><div class="in row"><p id="msg" role="status" aria-live="polite">Start by adding your résumé. The jobs below are made-up examples.</p></div></div>
+<div class="band"><div class="in">
+ <header class="top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#04140d"/><rect x="9" y="9" width="33" height="33" rx="8" fill="#ffc2d1"/><rect x="22" y="22" width="33" height="33" rx="8" fill="#12c480"/><path fill="#fff" d="M22 30a8 8 0 0 1 8-8h12v12a8 8 0 0 1-8 8H22z"/><path d="m26.4 32.2 4 4 7.4-8.2" fill="none" stroke="#04140d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>JobMatch</h1><button id="clear" hidden>Clear all</button><button id="out" hidden>Sign out</button></header>
+
+ <form class="panel gate" id="gate" hidden><h2 style="font-size:24px">Sign in</h2><p id="gatemsg">Enter the password you set in Render.</p><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="go">Sign in</button></form>
 
 <style>
-.res{padding-block:30px 60px;display:grid;gap:26px}
-.sum{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px;align-items:end}
-.sum .big{font-size:clamp(64px,11vw,112px);font-weight:800;line-height:.9;letter-spacing:-.05em}
-.g{display:grid;grid-template-columns:minmax(0,11em) 1fr 5.5em;gap:12px;align-items:center;margin-top:8px;font-size:15px}
-.g i{display:block;height:18px;background:var(--pink)}.g span:last-child{text-align:right}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.tools label{flex:1 1 150px}
-.job{border-top:1.5px solid var(--line)}
-.job:last-child{border-bottom:1.5px solid var(--line)}
-.job>.h{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:16px}
-.pct{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}.pct small{display:block;font-size:13px;font-weight:600;letter-spacing:0;margin-top:5px;line-height:1.2}
-.h h3{font-size:19px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
-.seg{display:flex;height:10px;gap:2px;margin-top:9px;max-width:420px}.seg i{display:block}
-.met{background:var(--green)}.part{background:light-dark(#ff9db4,#c25b78)}.no{background:var(--miss)}
-.body{padding:4px 0 24px;display:grid;gap:18px}
-.warn{background:var(--pink);padding:12px 14px;border-radius:4px}
-.reqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;align-items:start}
-.reqs ul{list-style:none;margin:8px 0 0;padding:0}.reqs li{padding:10px 0;border-top:1px solid var(--hair)}
-.reqs h4{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.reqs h4::before{content:"";width:14px;height:14px;background:var(--c)}
-.tag{font-size:13px;border:1px solid var(--line);border-radius:3px;padding:0 6px;white-space:nowrap;font-weight:600}
-@media(max-width:640px){.sum,.reqs{grid-template-columns:minmax(0,1fr)}.job>.h{grid-template-columns:4.7em minmax(0,1fr)}.job>.h>button{grid-column:2;justify-self:start}.pct{font-size:31px}.g{grid-template-columns:minmax(0,8.5em) 1fr 4.6em}}
+.setup{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.cv,.find{padding:clamp(18px,2.4vw,30px);display:grid;gap:16px;align-content:start}.cv{background:var(--pink)}
+.cv h2,.find h2{font-size:23px}
+.drop{display:grid;place-items:center;align-content:center;text-align:center;gap:4px;min-height:148px;padding:20px;border:2px dashed var(--rose);border-radius:14px;cursor:pointer;background:var(--card)}
+.drop svg{width:34px;height:34px;color:var(--rose);margin-bottom:4px}
+.drop.over{background:var(--green);color:#04140d}.drop b{font-size:18px;overflow-wrap:anywhere}.drop span{font-weight:400}
+.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.drop:focus-within{outline:3px solid var(--rose);outline-offset:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tags span{font-size:14px;background:var(--card);border-radius:7px;padding:3px 9px}
+fieldset{border:0}legend{margin-bottom:8px}.places{gap:8px}.places button{padding:8px 14px;font-size:15px;border-radius:99px}
+.places button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#04140d}
+.places button[aria-pressed=true]::before{content:"";width:10px;height:6px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:6px}
+.brief{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 18px}.brief>div{flex:1 1 300px}.brief b{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.stat{padding-top:16px;display:flex;gap:14px;align-items:center;font-weight:500;min-height:42px}.stat p{flex:1}
+.track{height:6px;border-radius:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;margin-top:8px}.track i{display:block;height:100%;width:0;background:currentColor;border-radius:9px;transition:width .4s}
+@media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.add{grid-template-columns:minmax(0,1fr) auto}.add label:first-child{grid-column:1/-1}}
 </style>
-<section class="in res" aria-label="Results">
- <div class="sum" id="sum"></div>
+ <div id="app" hidden>
+  <div class="panel brief" id="brief" hidden><div><b id="btitles"></b><span class="sm dim" id="bmeta"></span></div><div class="row" style="flex:0 0 auto"><button id="edit">Edit search</button><button class="go" id="again">Search again</button></div></div>
+  <div class="panel setup" id="setup">
+   <section class="cv" aria-label="Your resume">
+    <h2>Your resume</h2>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx,.txt,.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6M9 14.5l3-3 3 3"/></svg><b id="fname">Choose or drop a file</b><span class="sm" id="fmeta">PDF, Word (.docx) or text, up to 10 MB</span></label>
+    <div id="prof" hidden><p id="head" style="font-weight:800;font-size:18px;line-height:1.3"></p><div class="tags" id="skills"></div></div>
+    <details id="txtbox"><summary>Paste or check the text</summary>
+     <label class="sm">Resume text<textarea id="cvtext" rows="8" placeholder="Paste your resume here if you have no file"></textarea></label>
+     <button id="usetext" style="margin-top:10px">Use this text</button></details>
+    <p class="sm">Claude reads your resume to score jobs. The job search only gets titles and places. Your resume and results are saved in this browser, not on the server.</p>
+   </section>
+   <section class="find" aria-label="Find jobs">
+    <h2>Find jobs</h2>
+    <label>Job titles, separated by commas<input id="titles" autocomplete="off" placeholder="Filled in from your resume, or type your own"></label>
+    <fieldset><legend>Places</legend><div class="row places" id="places"></div></fieldset>
+    <details><summary>Add another place</summary><div class="add"><label>City, or “remote”<input id="place" autocomplete="off"></label><label>Country<select id="country"><option value="de">Germany<option value="in">India<option value="at">Austria<option value="au">Australia<option value="ca">Canada<option value="fr">France<option value="ie">Ireland<option value="nl">Netherlands<option value="pl">Poland<option value="sg">Singapore<option value="es">Spain<option value="se">Sweden<option value="ch">Switzerland<option value="ae">UAE<option value="gb">United Kingdom<option value="us">United States</select></label><button id="addplace">Add</button></div></details>
+    <details id="opts"><summary>Search size and filters</summary><div class="two">
+     <label>Jobs per title and place<select id="pages"><option value="1">Up to 10<option value="2">Up to 20<option value="3">Up to 30<option value="5">Up to 50<option value="10">Up to 100</select></label>
+     <label>Score in full<select id="depth"><option value="6">Best 6<option value="15" selected>Best 15<option value="30">Best 30</select></label>
+     <label>Posted<select id="date"><option value="month">Past month<option value="week">Past week<option value="3days">Past 3 days<option value="all">Any time</select></label>
+     <label>Job type<select id="jtype"><option value="">Any<option value="FULLTIME">Full-time<option value="CONTRACTOR">Contract<option value="PARTTIME">Part-time<option value="INTERN">Internship</select></label>
+    </div></details>
+    <div><button class="go" id="search" style="min-height:52px;padding-inline:26px;font-size:17px">Search and score</button><p class="sm dim" id="cost" style="margin-top:10px"></p></div>
+    <details id="adbox"><summary>Score a job ad you found yourself</summary>
+     <label class="sm">Job ad text<textarea id="ad" rows="6" placeholder="Paste the full ad from LinkedIn, StepStone, Naukri or a company site"></textarea></label>
+     <button id="scoread" style="margin-top:10px">Score this ad</button></details>
+   </section>
+  </div>
+  <div class="stat"><div style="flex:1"><p id="msg" role="status" aria-live="polite">Start by adding your resume. The jobs below are made-up examples.</p><div class="track" id="track" hidden><i id="fill"></i></div></div><button id="stop" class="ink" hidden>Stop</button></div>
+ </div>
+</div></div>
+
+<style>
+.res{padding-block:26px 70px;display:grid;gap:22px}
+.sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.best{display:flex;gap:20px;align-items:center}.best .ring{width:124px;height:124px}.best h2{font-size:24px;margin-block:3px 4px}
+.ring{flex:none;width:62px;height:62px}.ring circle{fill:none;stroke-width:6;stroke:var(--hair)}.ring .v{stroke:var(--c);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.ring text{font-weight:800;font-size:17px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;letter-spacing:-.03em}
+.g{display:grid;grid-template-columns:minmax(0,10em) 1fr auto;gap:12px;align-items:center;margin-top:7px;font-size:15px}.g div{background:var(--soft);border-radius:6px;overflow:hidden}.g i{display:block;height:16px;background:var(--rose);border-radius:6px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--hair);scrollbar-width:none}
+.tabs button{border:0;border-radius:0;background:none;color:var(--dim);padding:10px 12px;white-space:nowrap;flex:none;border-bottom:3px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--green)}
+.tabs span{font-size:13px;background:var(--soft);border-radius:99px;padding:2px 8px}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}#acts button{min-height:46px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+.list{display:grid;gap:8px}
+.job{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;justify-content:stretch;text-align:left;padding:13px 14px;border-radius:14px;font-weight:400;line-height:1.4}
+.job[aria-expanded=true]{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.job h3{font-size:17px;overflow-wrap:anywhere}.job p{font-size:14px;margin-top:3px}
+.mark{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--pink);margin:5px 5px 0 0}.mark.ok{background:light-dark(#d3f5e6,#0b4a32)}
+.pane{border:1.5px solid var(--hair);border-radius:18px;background:var(--card)}
+.wide{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;overscroll-behavior:contain}
+.dh{padding:22px 22px 18px;display:grid;gap:14px;border-bottom:1.5px solid var(--hair)}.dh h2{font-size:24px;overflow-wrap:anywhere}.dh .ring{width:84px;height:84px}
+.db{padding:20px 22px 24px;display:grid;gap:22px}
+.warn{background:var(--pink);padding:12px 14px;border-radius:10px}
+.need{list-style:none;display:grid;gap:8px;margin-top:10px}.need li{border-radius:12px;background:var(--soft);padding:12px 14px}.need.no li{background:var(--pink)}
+.db h3{font-size:18px}.fix{margin-top:7px;padding-top:7px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.tag{font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap}.tag.hot{color:var(--rose)}
+.oks{list-style:none;margin-top:8px}.oks li{padding:8px 0 8px 26px;border-bottom:1px solid var(--hair);position:relative}.oks li::before{content:"";position:absolute;left:3px;top:14px;width:12px;height:7px;border:solid var(--green);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.oks.plus li::before{content:"+";border:0;transform:none;top:5px;left:4px;width:auto;height:auto;font-weight:800;font-size:18px;line-height:1.4;color:var(--rose)}
+.adtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;max-width:70ch}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.sum{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools label:first-child,#acts{grid-column:1/-1}.best .ring{width:96px;height:96px}.g{grid-template-columns:minmax(0,8em) 1fr auto}.dh,.db{padding-inline:16px}}
+</style>
+<main class="in res" id="results" hidden aria-label="Results">
+ <section class="sum" id="sum"></section>
+ <div class="tabs" id="tabs"></div>
  <div class="tools">
   <label>Filter<input id="q" type="search" placeholder="Title, company or skill"></label>
-  <label>Show<select id="show"><option value="scored">Scored jobs<option value="75">75% and up<option value="50">50% and up<option value="un">Not scored<option value="saved">Saved<option value="applied">Applied</select></label>
-  <label>Sort by<select id="sort"><option value="pct">Best match<option value="new">Last added<option value="gaps">Fewest gaps</select></label>
-  <button id="rescore" hidden>Rescore with new résumé</button><button id="more" hidden>Score more</button><button id="clear">Clear</button><button id="out">Sign out</button>
+  <label>Match<select id="min"><option value="0">Any<option value="50">50% and up<option value="75">75% and up</select></label>
+  <label>Sort by<select id="sort"><option value="pct">Best match<option value="new">Newest ad<option value="gaps">Fewest gaps</select></label>
+  <div class="row" id="acts"><button id="rescore" hidden>Rescore with new resume</button><button id="more" hidden>Score more</button></div>
  </div>
- <div id="list"></div>
- <button id="further" hidden style="justify-self:start">Show more jobs</button>
- <p class="sm dim" style="max-width:75ch">How the match is worked out: a quick skim first picks the most promising jobs, then those are compared with your résumé in full. Every requirement in the ad counts, with must-haves worth three times a nice-to-have. Met counts in full, partly met counts half. If a likely deal-breaker is missing, such as a required language level, the match stops at 50%. It is a guide to fit, not a prediction of getting hired.</p>
-</section>
+ <div class="split"><div><div class="list" id="list"></div><button id="further" hidden style="margin-top:12px;width:100%">Show more jobs</button></div><div id="pane"></div></div>
+ <details class="sm dim" style="max-width:75ch"><summary>How the match is worked out</summary><p>A quick skim picks the most promising jobs, then those are compared with your resume in full. Every requirement in the ad counts, with must-haves worth three times a nice-to-have. Met counts in full, partly met counts half. If a likely deal-breaker is missing, such as a required language level, the match stops at 50%. It is a guide to fit, not a prediction of getting hired.</p></details>
 </main>
 <script src="/logic.js"></script>
 <script src="/app.js"></script>

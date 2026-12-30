@@ -1,3 +1,5 @@
+<img src="public/icon.svg" width="72" alt="JobMatch logo">
+
 # JobMatch
 
 Upload a résumé, search many job sites at once, and see how well each job fits and what is missing.
