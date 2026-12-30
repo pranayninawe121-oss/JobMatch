@@ -1,0 +1,18 @@
+{
+  "name": "jobmatch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Upload a résumé, search many job sites at once, and see the match and the gaps for each job",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "4.10.38"
+  }
+}
